@@ -28,7 +28,7 @@ List available simulations and bundled Exodus files:
 simbench list
 ```
 
-Solve a model with Gmsh and `rabbit-fem` (default output: `./out/<base>_<dim>d_<elas|plas>_<mesh>/`):
+Solve a model with Gmsh and `rabbit-fem` (default output: `./out/<base>_<dim>d_<elas|plas>_<mesh>_meshref<M>.e`):
 
 ```bash
 simbench solve \
@@ -43,13 +43,20 @@ simbench solve \
 Optional flags for `solve`:
 - `--fields=none|strain|stress|stress_strain` — include stress/strain outputs (default: `none`, displacements + reaction force only)
 - `--out=./path/to/out/` — override output directory
-- `--to-riley` — also export Riley CSVs into `<out>/riley/`
+- `--to-riley` — also export Riley CSVs into `<out>/<exodus_stem>/`
 
 Solve all simulations across all materials and element types:
 
 ```bash
-simbench solveall --n-threads=4
+simbench solveall --n-threads=4 --material=elasplas --meshref=2
 ```
+
+Optional flags for `solveall`:
+- `--material=elas|plas|elasplas` — filter material models (default: `elasplas`)
+- `--meshref=N` — override `mesh_ref` across all `.geo` files
+- `--fields=none|strain|stress|stress_strain` — include stress/strain outputs (default: `none`)
+- `--out=./path/to/out/` — output directory for `.e` files (default: `./out/`)
+- `--to-riley` — also export Riley CSVs into `<out>/<exodus_stem>/`
 
 Copy a bundled Exodus (`.e`) file:
 
@@ -62,5 +69,5 @@ Export an Exodus file to Riley-ready CSVs (`coords.csv`, `connect.csv`, `field_d
 ```bash
 simbench toriley --sim=platenotch2d --out=./csvs/
 # Or from a custom solved Exodus file:
-simbench toriley --sim=platenotch3d --exodus=./out/platenotch_3d_elas_tri6/platenotch_3d_elas_tri6.e --out=./csvs/
+simbench toriley --sim=platenotch3d --exodus=./out/platenotch_3d_elas_tri6.e --out=./csvs/
 ```

@@ -62,16 +62,25 @@ def _cmd_solve(args: argparse.Namespace) -> int:
         exodus_to_riley(
             exodus_path=exo_path,
             sim_tag=args.sim,
-            output_dir=exo_path.parent / "riley",
+            output_dir=exo_path.parent / exo_path.stem,
         )
     return 0
 
 
 def _cmd_solveall(args: argparse.Namespace) -> int:
     """Solve all catalog simulations across all materials and mesh types."""
+    mat_filter: dict[str, tuple[str, ...]] = {
+        "elas": ("elastic",),
+        "plas": ("plastic",),
+        "elasplas": ("elastic", "plastic"),
+    }
+    selected_mats = mat_filter[args.material]
+
     jobs: list[tuple[str, str, str]] = []
     for tag, spec in SIM_CATALOG.items():
         for material in spec.materials:
+            if material not in selected_mats:
+                continue
             for mesh_type in VALID_MESHES:
                 jobs.append((tag, material, mesh_type))
 
@@ -95,15 +104,10 @@ def _cmd_solveall(args: argparse.Namespace) -> int:
                 out_dir=out_root,
             )
             if args.to_riley:
-                riley_dir = (
-                    exo_path.parent / exo_path.stem
-                    if out_root is not None
-                    else exo_path.parent / "riley"
-                )
                 exodus_to_riley(
                     exodus_path=exo_path,
                     sim_tag=tag,
-                    output_dir=riley_dir,
+                    output_dir=exo_path.parent / exo_path.stem,
                 )
         except Exception as exc:
             print(
@@ -132,6 +136,7 @@ def _cmd_getexodus(args: argparse.Namespace) -> int:
         material=args.material,
         mesh_type=mesh_type,
         out_dir=Path(args.out),
+        mesh_ref=args.meshref,
     )
     print(f"[simbench] Copied Exodus file to {dst}")
     return 0
@@ -148,6 +153,7 @@ def _cmd_toriley(args: argparse.Namespace) -> int:
             sim_tag=args.sim,
             material=args.material,
             mesh_type=mesh_type,
+            mesh_ref=args.meshref,
         )
     exodus_to_riley(
         exodus_path=exo_path,
@@ -225,12 +231,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_solve.add_argument(
         "--out",
         default=None,
-        help="Output directory (default: ./out/<exodus_stem>/).",
+        help="Output directory for the .e file (default: ./out/).",
     )
     p_solve.add_argument(
         "--to-riley",
         action="store_true",
-        help="Also export Riley CSVs into <out>/riley/ after solving.",
+        help="Also export Riley CSVs into <out>/<exodus_stem>/ after solving.",
     )
     p_solve.set_defaults(func=_cmd_solve)
 
@@ -238,6 +244,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_all = subparsers.add_parser(
         "solveall",
         help="Solve all simulations across all materials and mesh types.",
+    )
+    p_all.add_argument(
+        "--material",
+        default="elasplas",
+        choices=("elas", "plas", "elasplas"),
+        help="Materials to solve: elas, plas, or elasplas (default: elasplas).",
     )
     p_all.add_argument(
         "--meshref",
@@ -260,10 +272,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_all.add_argument(
         "--out",
         default=None,
-        help=(
-            "Optional single output directory for all .e files "
-            "(default: ./out/<exodus_stem>/)."
-        ),
+        help="Output directory for all .e files (default: ./out/).",
     )
     p_all.add_argument(
         "--to-riley",
@@ -296,6 +305,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Surface element type (defaults to sim's default_mesh).",
     )
     p_get.add_argument(
+        "--meshref",
+        type=int,
+        default=None,
+        help="Refinement level (defaults to sim's default_mesh_ref).",
+    )
+    p_get.add_argument(
         "--out",
         required=True,
         help="Destination directory for the Exodus file.",
@@ -324,6 +339,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         choices=VALID_MESHES,
         help="Surface element type when using bundled Exodus.",
+    )
+    p_riley.add_argument(
+        "--meshref",
+        type=int,
+        default=None,
+        help="Refinement level when using bundled Exodus.",
     )
     p_riley.add_argument(
         "--exodus",

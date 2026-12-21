@@ -5,7 +5,7 @@
 #-------------------------------------------------------------------------
 #_* MOOSEHERDER VARIABLES - START
 endTime = 1
-timeStep = 0.2
+timeStep = 1
 topDispRate = ${fparse 2.5 / endTime}  # mm/s (5% of 50 mm gauge length)
 ss316LEMod = 200e3       # MPa
 ss316LPRatio = 0.3       # -

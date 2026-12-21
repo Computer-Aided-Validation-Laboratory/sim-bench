@@ -5,7 +5,7 @@
 #-------------------------------------------------------------------------
 #_* MOOSEHERDER VARIABLES - START
 endTime = 1
-timeStep = 0.2
+timeStep = 1
 topDispRate = ${fparse 1.0 / endTime}  # mm/s (tensile pull across notch)
 ss316LEMod = 200e3       # MPa
 ss316LPRatio = 0.3       # -

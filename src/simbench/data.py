@@ -26,10 +26,11 @@ def get_packaged_exodus(
     sim_tag: str,
     material: str,
     mesh_type: str,
+    mesh_ref: int | None = None,
 ) -> Path:
     """Return the path to a bundled Exodus file, raising if missing."""
     spec = get_sim_spec(sim_tag)
-    exo_name = spec.exodus_filename(material, mesh_type)
+    exo_name = spec.exodus_filename(material, mesh_type, mesh_ref)
     exo_path = get_meshes_dir() / exo_name
     if not exo_path.is_file():
         raise FileNotFoundError(
@@ -45,9 +46,10 @@ def copy_packaged_exodus(
     material: str,
     mesh_type: str,
     out_dir: Path,
+    mesh_ref: int | None = None,
 ) -> Path:
     """Copy a bundled Exodus file to out_dir and return the destination."""
-    src = get_packaged_exodus(sim_tag, material, mesh_type)
+    src = get_packaged_exodus(sim_tag, material, mesh_type, mesh_ref)
     out_dir.mkdir(parents=True, exist_ok=True)
     dst = out_dir / src.name
     shutil.copy2(src, dst)

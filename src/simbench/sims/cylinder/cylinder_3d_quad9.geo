@@ -10,7 +10,7 @@ file_name = "cylinder_3d_quad9.msh";
 cyl_height = 25.0;
 cyl_diam = 25.0;
 mesh_ref = 2;
-mesh_size = 2.5;
+mesh_size = 5.0;
 elem_order = 2;
 second_order_incomplete = 0;
 num_threads = 4;
@@ -20,9 +20,9 @@ R = cyl_diam / 2.0;
 a = 0.45 * R;         // Inner square half-side
 d = R / Sqrt(2.0);    // Outer circle 45-deg coordinates
 
-n_c = 4 * mesh_ref;   // Divisions per quadrant
-n_r = 2 * mesh_ref;   // Radial divisions
-n_h = 5 * mesh_ref;   // Axial divisions along cylinder height
+n_c = 2 * mesh_ref;   // Divisions per quadrant
+n_r = 1 * mesh_ref;   // Radial divisions
+n_h = 3 * mesh_ref;   // Axial divisions along cylinder height
 
 // Center point (for circle arcs only)
 p_ctr = newp; Point(p_ctr) = {0.0, 0.0, 0.0};

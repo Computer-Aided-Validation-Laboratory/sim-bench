@@ -129,10 +129,11 @@ def solve_sim(
     geo_src = sim_dir / spec.geo_filename(chosen_mesh)
     moose_src = sim_dir / spec.moose_filename(material)
     msh_name = spec.msh_filename(chosen_mesh)
-    exodus_stem = spec.exodus_stem(material, chosen_mesh)
+    chosen_ref = spec.default_mesh_ref if mesh_ref is None else mesh_ref
+    exodus_stem = spec.exodus_stem(material, chosen_mesh, chosen_ref)
 
     if out_dir is None:
-        out_dir = Path("out") / exodus_stem
+        out_dir = Path("out")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory(prefix="simbench-solve-") as tmp:

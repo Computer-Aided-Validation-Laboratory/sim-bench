@@ -54,14 +54,28 @@ class SimSpec:
         """Return the .msh filename for the given surface mesh type."""
         return f"{self.base_name}_{self.dims}d_{mesh_type}.msh"
 
-    def exodus_stem(self, material: str, mesh_type: str) -> str:
+    def exodus_stem(
+        self,
+        material: str,
+        mesh_type: str,
+        mesh_ref: int | None = None,
+    ) -> str:
         """Return the base stem for the Exodus output file."""
         mat_short = MATERIAL_SHORT[material]
-        return f"{self.base_name}_{self.dims}d_{mat_short}_{mesh_type}"
+        ref = self.default_mesh_ref if mesh_ref is None else mesh_ref
+        return (
+            f"{self.base_name}_{self.dims}d_{mat_short}_"
+            f"{mesh_type}_meshref{ref}"
+        )
 
-    def exodus_filename(self, material: str, mesh_type: str) -> str:
+    def exodus_filename(
+        self,
+        material: str,
+        mesh_type: str,
+        mesh_ref: int | None = None,
+    ) -> str:
         """Return the .e Exodus filename."""
-        return f"{self.exodus_stem(material, mesh_type)}.e"
+        return f"{self.exodus_stem(material, mesh_type, mesh_ref)}.e"
 
     def moose_filename(self, material: str) -> str:
         """Return the MOOSE .i filename for the given material."""
@@ -140,7 +154,7 @@ SIM_CATALOG: dict[str, SimSpec] = {
             "plastic": "cylinder_plas.i",
         },
         default_mesh="tri6",
-        default_mesh_size=2.5,
+        default_mesh_size=5.0,
         default_mesh_ref=1,
     ),
     "dumbbell": SimSpec(
