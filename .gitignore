@@ -1,3 +1,23 @@
+# sim-bench ignores
+
+# Directories
+refs/
+notes/
+out/
+
+# MOOSE and Gmsh ignores
+*.e
+*.out
+*.msh
+
+# Large images
+*.tiff
+*.bmp
+*.png
+*.jpg
+
+
+#---------------------------------------------------------------------------------------
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
