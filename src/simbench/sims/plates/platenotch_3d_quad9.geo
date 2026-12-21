@@ -146,7 +146,13 @@ Field[2].Thickness = mesh_size * 2;
 Field[3] = Min;
 Field[3].FieldsList = {1, 2};
 Background Field = 3;
+Mesh.CharacteristicLengthExtendFromBoundary = 0;
+Mesh.CharacteristicLengthFromPoints = 0;
+Mesh.CharacteristicLengthFromCurvature = 0;
 
+Mesh.RecombineAll = 1;
+Mesh.RecombinationAlgorithm = 2;
+Mesh.SubdivisionAlgorithm = 1;
 Recombine Surface{:};
 
 // Extrude the 2D geometry into 3D

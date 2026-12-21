@@ -64,10 +64,20 @@ Copy a bundled Exodus (`.e`) file:
 simbench getexodus --sim=platenotch3d --material=elastic --mesh=tri6 --out=./exodus/
 ```
 
-Export an Exodus file to Riley-ready CSVs (`coords.csv`, `connect.csv`, `field_disp_*.csv`, `uvs.csv`):
+Export an Exodus file to Riley-ready CSVs (`coords.csv`, `connect.csv`, `field_disp_*.csv`, `uvs.csv`) under `<out>/<exodus_stem>/` (default `--out=./out/`):
 
 ```bash
-simbench toriley --sim=platenotch2d --out=./csvs/
-# Or from a custom solved Exodus file:
-simbench toriley --sim=platenotch3d --exodus=./out/platenotch_3d_elas_tri6.e --out=./csvs/
+simbench toriley --sim=platenotch2d
+# Or into a custom parent directory / from a custom Exodus file:
+simbench toriley --sim=platenotch3d --exodus=./out/platenotch_3d_elas_tri6_meshref2.e --out=./csvs/
 ```
+
+Convert all `.e` Exodus files in a directory to Riley CSVs (each written to `<out>/<exodus_stem>/`):
+
+```bash
+simbench torileyall --path=./out/
+```
+
+Optional flags for `torileyall`:
+- `--path=./dir/` — directory containing `.e` files (default: `./out/`)
+- `--out=./csvs/` — parent output directory for CSV folders (default: same as `--path`)

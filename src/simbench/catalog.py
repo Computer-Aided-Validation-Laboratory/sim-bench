@@ -113,7 +113,7 @@ SIM_CATALOG: dict[str, SimSpec] = {
         },
         default_mesh="tri6",
         default_mesh_size=2.0,
-        default_mesh_ref=2,
+        default_mesh_ref=4,
     ),
     "platehole2d": SimSpec(
         tag="platehole2d",
@@ -141,7 +141,7 @@ SIM_CATALOG: dict[str, SimSpec] = {
         },
         default_mesh="quad8",
         default_mesh_size=2.0,
-        default_mesh_ref=2,
+        default_mesh_ref=4,
     ),
     "cylinder": SimSpec(
         tag="cylinder",
@@ -155,7 +155,7 @@ SIM_CATALOG: dict[str, SimSpec] = {
         },
         default_mesh="tri6",
         default_mesh_size=5.0,
-        default_mesh_ref=1,
+        default_mesh_ref=4,
     ),
     "dumbbell": SimSpec(
         tag="dumbbell",
@@ -168,8 +168,8 @@ SIM_CATALOG: dict[str, SimSpec] = {
             "plastic": "dumbbell_plas.i",
         },
         default_mesh="tri6",
-        default_mesh_size=3.0,
-        default_mesh_ref=1,
+        default_mesh_size=6.0,
+        default_mesh_ref=4,
     ),
     "notchround": SimSpec(
         tag="notchround",
@@ -182,8 +182,8 @@ SIM_CATALOG: dict[str, SimSpec] = {
             "plastic": "notchround_plas.i",
         },
         default_mesh="tri6",
-        default_mesh_size=2.5,
-        default_mesh_ref=1,
+        default_mesh_size=5.0,
+        default_mesh_ref=4,
     ),
 }
 

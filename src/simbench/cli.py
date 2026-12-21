@@ -155,11 +155,63 @@ def _cmd_toriley(args: argparse.Namespace) -> int:
             mesh_type=mesh_type,
             mesh_ref=args.meshref,
         )
+    out_dir = Path(args.out) / exo_path.stem
     exodus_to_riley(
         exodus_path=exo_path,
         sim_tag=args.sim,
-        output_dir=Path(args.out),
+        output_dir=out_dir,
     )
+    return 0
+
+
+def _infer_sim_tag(exodus_path: Path) -> str:
+    """Infer the catalog sim_tag from an Exodus filename stem."""
+    stem = exodus_path.stem
+    for tag, spec in SIM_CATALOG.items():
+        prefix = f"{spec.base_name}_{spec.dims}d_"
+        if stem.startswith(prefix):
+            return tag
+    raise ValueError(
+        f"Cannot infer simulation tag from Exodus filename '{exodus_path.name}'."
+    )
+
+
+def _cmd_torileyall(args: argparse.Namespace) -> int:
+    """Convert all .e Exodus files in a directory to Riley CSVs."""
+    src_dir = Path(args.path)
+    if not src_dir.is_dir():
+        raise FileNotFoundError(f"Directory not found: {src_dir}")
+
+    out_parent = Path(args.out) if args.out else src_dir
+    exo_files = sorted(src_dir.glob("*.e"))
+    if not exo_files:
+        print(f"[simbench] No .e files found in {src_dir}")
+        return 0
+
+    total = len(exo_files)
+    failures: list[tuple[str, str]] = []
+    for idx, exo_path in enumerate(exo_files, start=1):
+        print(f"\n[simbench] ({idx}/{total}) {exo_path.name}")
+        try:
+            sim_tag = _infer_sim_tag(exo_path)
+            exodus_to_riley(
+                exodus_path=exo_path,
+                sim_tag=sim_tag,
+                output_dir=out_parent / exo_path.stem,
+            )
+        except Exception as exc:
+            print(f"[simbench] FAILED ({exo_path.name}): {exc}")
+            failures.append((exo_path.name, str(exc)))
+
+    print(
+        f"\n[simbench] torileyall finished: "
+        f"{total - len(failures)}/{total} succeeded."
+    )
+    if failures:
+        print("[simbench] Failures:")
+        for name, err in failures:
+            print(f"  - {name}: {err}")
+        return 1
     return 0
 
 
@@ -353,10 +405,33 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_riley.add_argument(
         "--out",
-        required=True,
-        help="Destination directory for Riley CSV files.",
+        default="out",
+        help=(
+            "Parent output directory; CSVs are written to "
+            "<out>/<exodus_stem>/ (default: ./out/)."
+        ),
     )
     p_riley.set_defaults(func=_cmd_toriley)
+
+    # torileyall
+    p_rileyall = subparsers.add_parser(
+        "torileyall",
+        help="Convert all .e Exodus files in a directory to Riley CSVs.",
+    )
+    p_rileyall.add_argument(
+        "--path",
+        default="out",
+        help="Directory containing .e Exodus files (default: ./out/).",
+    )
+    p_rileyall.add_argument(
+        "--out",
+        default=None,
+        help=(
+            "Parent output directory for CSV folders "
+            "(default: same as --path)."
+        ),
+    )
+    p_rileyall.set_defaults(func=_cmd_torileyall)
 
     return parser
 

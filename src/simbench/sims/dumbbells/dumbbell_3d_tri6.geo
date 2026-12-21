@@ -18,7 +18,7 @@ total_len = 90.0;
 // Mesh variables
 elem_order = 2;
 mesh_ref = 1;
-mesh_size = 3.0 / mesh_ref;
+mesh_size = 6.0 / mesh_ref;
 num_threads = 4;
 //** MOOSEHERDER VARIABLES - END
 

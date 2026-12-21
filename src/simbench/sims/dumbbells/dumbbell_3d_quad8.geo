@@ -17,7 +17,7 @@ total_len = 90.0;
 
 // Mesh variables
 mesh_ref = 1;
-mesh_size = 3.0;
+mesh_size = 6.0;
 elem_order = 2;
 second_order_incomplete = 1;
 num_threads = 4;
@@ -38,9 +38,9 @@ y_vals[] = {
 };
 r_vals[] = { r_out, r_out, r_gauge, r_gauge, r_out, r_out };
 
-n_c = 4 * mesh_ref;
-n_r = 2 * mesh_ref;
-n_seg[] = { 3 * mesh_ref, 3 * mesh_ref, 12 * mesh_ref, 3 * mesh_ref, 3 * mesh_ref };
+n_c = 2 * mesh_ref;
+n_r = 1 * mesh_ref;
+n_seg[] = { 2 * mesh_ref, 2 * mesh_ref, 6 * mesh_ref, 2 * mesh_ref, 2 * mesh_ref };
 
 // Create 6 axial O-grid cross-sections
 For k In {0:5}
